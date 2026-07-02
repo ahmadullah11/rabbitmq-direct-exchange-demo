@@ -1,34 +1,33 @@
+// Import RabbitMQ library
 import amqp from "amqplib";
 
+// Connect to RabbitMQ Server
 const connection = await amqp.connect("amqp://localhost:5672");
+
+// Create channel
 const channel = await connection.createChannel();
 
-await channel.assertQueue("OrderProcessingQueue", {
-  durable: true,
-});
-
+// Create Exchange
 await channel.assertExchange("OrderExchange", "direct", {
   durable: true,
 });
 
+// Sample Order Data
 const order = {
-  orderId: 101,
-  customer: "Muzammil",
-  amount: 5000,
+  orderId: 100,
+  customer: "Ahmad",
+  amount: 6000,
 };
 
-channel.sendToQueue(
-  "OrderProcessingQueue",
-  Buffer.from(JSON.stringify(order)),
-  {
-    persistent: true,
-  },
-);
-
+// Publish message to Exchange
 channel.publish(
-  "OrderExchange",
-  "order.created",
-  Buffer.from(JSON.stringify(order)),
+  "OrderExchange", // Exchange Name
+  "order.created", // Routing Key
+  Buffer.from(JSON.stringify(order)) // Message
 );
 
 console.log("Order Sent");
+
+setTimeout(() => {
+  connection.close();
+}, 500);
